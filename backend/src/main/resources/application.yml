@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: schedule-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/schedule}
+    username: ${DB_USER:schedule}
+    password: ${DB_PASSWORD:schedule}
+  flyway:
+    enabled: true
+  jackson:
+    time-zone: Europe/Moscow
+
+ruz:
+  base-url: ${RUZ_BASE_URL:https://ruz.spbstu.ru/api/v1/ruz}
+  connect-timeout-ms: 3000
+  read-timeout-ms: 5000
+
+app:
+  zone: Europe/Moscow
+  max-favorites-per-type: 5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
