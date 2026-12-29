@@ -1,0 +1,19 @@
+digraph C4 {
+graph [bgcolor="white", rankdir=TB, pad=.35, nodesep=.6, ranksep=.62, labelloc=t, label="C4 · L2 — Контейнеры", fontsize=22, fontname="DejaVu Sans", compound=true];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#263b54", fontcolor=white, margin=".18,.15"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#53677e", fontcolor="#354b60", arrowsize=.75];
+person [fillcolor="#173c67",label="Пользователь\n[Person]"];
+telegram [fillcolor="#687985",label="Telegram API\n[External system]"];
+ruz [fillcolor="#687985",label="ruz.spbstu.ru\n[External system]"];
+subgraph cluster_system {
+label="Schedule Bot [Software system]"; fontname="DejaVu Sans"; fontsize=13; style="rounded,dashed"; color="#748da5"; margin=18;
+bot [fillcolor="#1765a6",label="Bot [Container]\nJava 21 / Spring Boot\nДиалог и форматирование"];
+backend [fillcolor="#1765a6",label="Backend API [Container]\nJava 21 / Spring Boot\nПоиск, расписание, избранное"];
+db [shape=cylinder,fillcolor="#1765a6",label="PostgreSQL [Container]\nPostgreSQL 16\nПользователи и закладки"];
+bot -> backend [label="REST / HTTP JSON"];
+backend -> db [label="JDBC / SQL"];
+}
+person -> telegram [label="Сообщения",dir=both];
+telegram -> bot [label="Long polling / отправка\nHTTPS",dir=both];
+backend -> ruz [label="Поиск и расписание\nHTTPS/JSON"];
+}

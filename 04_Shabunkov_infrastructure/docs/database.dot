@@ -1,0 +1,10 @@
+digraph ER {
+graph [bgcolor="white", rankdir=LR, pad=.3, nodesep=.4, ranksep=.75, labelloc=t,label="Схема базы данных",fontsize=21,fontname="DejaVu Sans"];
+node [shape=record,style=filled,fillcolor="#e8f1fa",color="#527da3",fontname="DejaVu Sans",fontsize=11];
+edge [fontname="DejaVu Sans",fontsize=10,color="#526779"];
+users [label="{users|PK id : bigint\lUQ telegram_id : bigint\lcreated_at : timestamptz\l}"];
+favorites [label="{favorites|PK id : bigint\lFK user_id : bigint\lFK subject_id : bigint\lsubject_type : text\lis_primary : boolean\lcreated_at : timestamptz\l}"];
+subjects [label="{subjects|PK id : bigint\ltype : text\lexternal_id : bigint\lname : text\l}"];
+users -> favorites [label="1 : N"];
+subjects -> favorites [label="1 : N"];
+}

@@ -1,0 +1,11 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+title C4 L1 — Контекст
+Person(user, "Студент / преподаватель", "Смотрит расписание и ведёт избранное")
+System(system, "Schedule Bot", "Расписание СПбПУ по группам и преподавателям, избранное")
+System_Ext(telegram, "Telegram", "Мессенджер, интерфейс пользователя")
+System_Ext(ruz, "ruz.spbstu.ru", "Публичное API расписания СПбПУ")
+Rel(user, telegram, "Пишет боту и читает расписание")
+Rel(system, telegram, "Получает команды, отправляет ответы", "HTTPS")
+Rel(system, ruz, "Запрашивает поиск и расписание", "HTTPS/JSON")
+@enduml

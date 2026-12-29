@@ -1,0 +1,17 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+title C4 L2 — Контейнеры
+Person(user, "Пользователь")
+System_Ext(telegram, "Telegram API")
+System_Ext(ruz, "ruz.spbstu.ru")
+System_Boundary(sys, "Schedule Bot") {
+  Container(bot, "Bot", "Java 21, Spring Boot", "Telegram Bot API, диалог и форматирование")
+  Container(backend, "Backend API", "Java 21, Spring Boot", "REST: поиск, расписание, избранное")
+  ContainerDb(db, "PostgreSQL", "PostgreSQL 16", "Пользователи, группы/преподаватели, закладки")
+}
+Rel(user, telegram, "Сообщения и кнопки")
+Rel(bot, telegram, "Long polling / отправка", "HTTPS")
+Rel(bot, backend, "REST", "HTTP/JSON")
+Rel(backend, db, "Чтение и запись", "JDBC")
+Rel(backend, ruz, "Поиск и расписание", "HTTPS/JSON")
+@enduml
