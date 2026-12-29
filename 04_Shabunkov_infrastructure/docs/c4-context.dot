@@ -1,0 +1,12 @@
+digraph C4 {
+graph [bgcolor="white", rankdir=LR, pad=.35, nodesep=.6, ranksep=.75, labelloc=t, label="C4 · L1 — Контекст системы", fontsize=22, fontname="DejaVu Sans"];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#263b54", fontcolor=white, margin=".18,.15"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#53677e", fontcolor="#354b60", arrowsize=.75];
+person [fillcolor="#173c67",label="Студент / преподаватель\n[Person]\nСмотрит расписание"];
+telegram [fillcolor="#687985",label="Telegram\n[External system]\nМессенджер"];
+bot [fillcolor="#1765a6",label="Schedule Bot\n[Software system]\nРасписание и избранное"];
+ruz [fillcolor="#687985",label="ruz.spbstu.ru\n[External system]\nAPI расписания СПбПУ"];
+person -> telegram [label="Сообщения и кнопки",dir=both];
+telegram -> bot [label="Команды и ответы\nHTTPS",dir=both];
+bot -> ruz [label="Поиск и расписание\nHTTPS/JSON"];
+}

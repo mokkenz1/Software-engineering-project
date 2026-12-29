@@ -1,0 +1,155 @@
+openapi: 3.0.3
+info:
+  title: Schedule Bot Backend API
+  version: 0.1.0
+  description: |
+    Контракт между Telegram-ботом и backend.
+    Целевое время ответа (p95): /schedule — до 300 мс при быстром ruz, /favorites — до 100 мс;
+    /search — до 1 с (зависит от ruz). При недоступности ruz — 502.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/v1/users:
+    post:
+      summary: Создать пользователя при первом обращении (идемпотентно)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserRequest' }
+      responses:
+        '200':
+          description: Пользователь
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserResponse' }
+  /api/v1/search:
+    get:
+      summary: Поиск группы или преподавателя в ruz
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2 } }
+        - { name: type, in: query, required: true, schema: { $ref: '#/components/schemas/SubjectType' } }
+      responses:
+        '200':
+          description: Найденные сущности
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Subject' }
+        '400': { description: Слишком короткий запрос или неверный type }
+        '502': { description: ruz недоступен }
+  /api/v1/schedule:
+    get:
+      summary: Расписание группы или преподавателя
+      parameters:
+        - { name: type, in: query, required: true, schema: { $ref: '#/components/schemas/SubjectType' } }
+        - { name: externalId, in: query, required: true, schema: { type: integer, format: int64 } }
+        - { name: range, in: query, schema: { type: string, enum: [today, tomorrow, day, week], default: today } }
+        - { name: date, in: query, description: Обязателен для day и week, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Пары, отсортированные по дате и времени
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Lesson' }
+        '400': { description: Неверные параметры }
+        '502': { description: ruz недоступен }
+  /api/v1/users/{telegramId}/favorites:
+    get:
+      summary: Избранное пользователя по типу
+      parameters:
+        - { name: telegramId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: type, in: query, required: true, schema: { $ref: '#/components/schemas/SubjectType' } }
+      responses:
+        '200':
+          description: Закладки, основная первой
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Favorite' }
+  /api/v1/users/{telegramId}/favorites/{type}:
+    post:
+      summary: Добавить в избранное (лимит 5 на тип; первая закладка становится основной)
+      parameters:
+        - { name: telegramId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: type, in: path, required: true, schema: { $ref: '#/components/schemas/SubjectType' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddFavoriteRequest' }
+      responses:
+        '201':
+          description: Добавлено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Favorite' }
+        '400': { description: Некорректные параметры }
+        '409': { description: Лимит достигнут или уже в избранном }
+  /api/v1/users/{telegramId}/favorites/{type}/{externalId}:
+    delete:
+      summary: Убрать из избранного
+      parameters:
+        - { name: telegramId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: type, in: path, required: true, schema: { $ref: '#/components/schemas/SubjectType' } }
+        - { name: externalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '204': { description: Удалено }
+        '404': { description: Нет в избранном }
+  /api/v1/users/{telegramId}/favorites/{type}/{externalId}/primary:
+    put:
+      summary: Сделать закладку основной (по ней работают быстрые команды)
+      parameters:
+        - { name: telegramId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: type, in: path, required: true, schema: { $ref: '#/components/schemas/SubjectType' } }
+        - { name: externalId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '204': { description: Готово }
+        '404': { description: Нет в избранном }
+components:
+  schemas:
+    SubjectType: { type: string, enum: [group, teacher] }
+    UserRequest:
+      type: object
+      required: [telegramId]
+      properties: { telegramId: { type: integer, format: int64 } }
+    UserResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        telegramId: { type: integer, format: int64 }
+    Subject:
+      type: object
+      properties:
+        externalId: { type: integer, format: int64 }
+        name: { type: string }
+    AddFavoriteRequest:
+      type: object
+      required: [externalId, name]
+      properties:
+        externalId: { type: integer, format: int64 }
+        name: { type: string }
+    Favorite:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        type: { type: string }
+        externalId: { type: integer, format: int64 }
+        name: { type: string }
+        primary: { type: boolean }
+    Lesson:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        timeStart: { type: string, example: '10:00:00' }
+        timeEnd: { type: string, example: '11:30:00' }
+        subject: { type: string }
+        type: { type: string }
+        teachers: { type: string }
+        room: { type: string }
+        building: { type: string }
+        info: { type: string }

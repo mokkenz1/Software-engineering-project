@@ -1,0 +1,22 @@
+digraph G {
+graph [bgcolor="white", rankdir=LR, pad=.3,nodesep=.4,ranksep=.5,labelloc=t,label="Целевая схема масштабирования ×10 (не реализована)",fontsize=20,fontname="DejaVu Sans"];
+node [shape=box,style="rounded,filled",fillcolor="#e8f1fa",color="#527da3",fontname="DejaVu Sans",fontsize=11];
+edge [fontname="DejaVu Sans",fontsize=9,color="#526779"];
+telegram [label="Telegram"];
+lb1 [label="Nginx\nwebhook"];
+bot1 [label="Bot × N"];
+lb2 [label="Nginx\nREST"];
+backend [label="Backend × N"];
+redis [label="Redis\nКэш RUZ и состояние"];
+pool [label="PgBouncer"];
+primary [shape=cylinder,label="PostgreSQL\nPrimary"];
+replica [shape=cylinder,label="Read replica"];
+ruz [label="RUZ API"];
+telegram -> lb1 -> bot1 -> lb2 -> backend;
+bot1 -> redis [label="состояние"];
+backend -> redis [label="кэш"];
+backend -> pool -> primary;
+pool -> replica [label="чтение"];
+primary -> replica [label="репликация"];
+backend -> ruz [label="cache miss"];
+}
